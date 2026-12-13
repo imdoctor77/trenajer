@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Dental Exam — мобильный тренажёр</title>
+<style>
+:root{--bg:#0b1020;--panel:#152139;--panel2:#1d2c47;--line:#344766;--txt:#f0f5ff;--muted:#aab8cf;--mint:#79e2c2;--red:#ff8195;--gold:#ffd078;--green:#8be0a8}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1a3451 0,transparent 42%),var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(100%,760px);margin:auto;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);font-weight:850}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 9px}
+h1{font-size:clamp(27px,8vw,38px);line-height:1.05;margin:18px 0 7px}h2{font-size:20px;margin:5px 0 12px}.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.tab,button,select{font:inherit}.tab,button{border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--txt);padding:13px 12px;font-weight:700;min-height:48px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}.tab.active,.primary{background:var(--mint);color:#082019;border-color:var(--mint)}button:disabled{opacity:.5}
+.panel{background:linear-gradient(145deg,#182640,#111b2e);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;min-width:0}.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);font-weight:850}.muted,.note{color:var(--muted)}.note{font-size:12px;margin:12px 2px 0}
+.arch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.quad{background:#0b1527;border:1px solid #2c3d59;border-radius:14px;padding:9px;min-width:0}.quad-title{font-size:10px;line-height:1.25;color:var(--muted);font-weight:800;text-align:center;min-height:27px;margin-bottom:7px}.teeth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tooth{padding:8px 2px;min-height:45px;border-radius:9px;background:#f1eadc;color:#243047;border:2px solid #c7c0b3;font-size:14px;font-weight:850;line-height:1}
+.tooth.target{background:var(--red);border-color:#ff536e;color:#35121b;box-shadow:0 0 0 2px #ff819533}
+.tooth.picked{background:var(--gold);border-color:#e6a943;color:#35250d}
+.tooth:active,button:active{transform:scale(.97)}
+.legend{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin:10px 2px 0}.swatch{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;background:var(--red)}.swatch.gold{background:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.stat{background:#0b1527;border:1px solid #2c3d59;border-radius:12px;padding:9px 5px;text-align:center}.stat b{display:block;font-size:20px}.stat small{font-size:10px;color:var(--muted)}
+.field{margin:13px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.field select{width:100%;min-height:52px;padding:12px;border-radius:12px;background:#0b1527;color:var(--txt);border:1px solid var(--line);font-size:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.actions button{min-height:52px}.feedback{padding:13px;border:1px solid var(--line);border-radius:13px;background:#0b1527;margin-top:12px;font-size:14px}.feedback.good{border-color:#3c805e}.feedback.bad{border-color:#8b4a5a}.hidden{display:none!important}
+.detail{background:#0b1527;border:1px solid #2c3d59;border-radius:13px;padding:13px;margin-top:12px}.detail strong{color:var(--mint)}.detail p{margin:8px 0}.badge{display:inline-block;border:1px solid #3b6c63;color:var(--mint);padding:3px 8px;border-radius:99px;font-size:11px;margin:2px}
+@media(max-width:360px){main{padding-left:10px;padding-right:10px}.panel{padding:11px}.quad{padding:6px}.teeth{gap:4px}.tooth{min-height:42px;font-size:12px}.quad-title{font-size:9px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">Dental study lab</div><div class="tag">FDI · 32 зуба</div></header>
+<h1>Тренажёр итогового зачёта</h1>
+<p class="sub">Смотри, какой зуб выделен. Назови его номер, анестезию и щипцы — как на итоговом.</p>
+<nav class="tabs">
+<button class="tab active" id="examTab" type="button">Экзамен</button>
+<button class="tab" id="studyTab" type="button">Изучить зубы</button>
+</nav>
+
+<section id="examView">
+<div class="panel">
+<div class="eyebrow">Экзаменационный вопрос</div>
+<h2 id="questionTitle">Найди отмеченный зуб</h2>
+<div class="arch" id="examArch">
+<div class="quad"><div class="quad-title">ВЕРХНЯЯ · ПРАВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="q1"></div></div>
+<div class="quad"><div class="quad-title">ВЕРХНЯЯ · ЛЕВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="q2"></div></div>
+<div class="quad"><div class="quad-title">НИЖНЯЯ · ПРАВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="q4"></div></div>
+<div class="quad"><div class="quad-title">НИЖНЯЯ · ЛЕВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="q3"></div></div>
+</div>
+<div class="legend"><span><i class="swatch"></i>Зуб задания</span></div>
+<div class="stats"><div class="stat"><b id="done">0</b><small>ответов</small></div><div class="stat"><b id="score">0</b><small>всё верно</small></div><div class="stat"><b id="accuracy">—</b><small>точность</small></div></div>
+</div>
+<div class="panel">
+<div class="eyebrow">Твой ответ</div><h2>Определи три пункта</h2>
+<div class="field"><label for="toothAnswer">1. Номер зуба (FDI)</label><select id="toothAnswer"><option value="">Выбери номер</option></select></div>
+<div class="field"><label for="anesthesiaAnswer">2. Анестезия</label><select id="anesthesiaAnswer"><option value="">Выбери анестезию</option></select></div>
+<div class="field"><label for="forcepsAnswer">3. Щипцы</label><select id="forcepsAnswer"><option value="">Выбери щипцы</option></select></div>
+<div class="actions"><button class="primary" id="checkBtn" type="button">Проверить ответ</button><button id="skipBtn" type="button">Пропустить</button></div>
+<div id="feedback" aria-live="polite"></div>
+<div class="actions"><button class="primary hidden" id="nextBtn" type="button">Следующий зуб →</button></div>
+</div>
+</section>
+
+<section id="studyView" class="hidden">
+<div class="panel">
+<div class="eyebrow">Интерактивная зубная формула</div><h2>Нажми на зуб, чтобы изучить его</h2>
+<div class="arch">
+<div class="quad"><div class="quad-title">ВЕРХНЯЯ · ПРАВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="s1"></div></div>
+<div class="quad"><div class="quad-title">ВЕРХНЯЯ · ЛЕВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="s2"></div></div>
+<div class="quad"><div class="quad-title">НИЖНЯЯ · ПРАВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="s4"></div></div>
+<div class="quad"><div class="quad-title">НИЖНЯЯ · ЛЕВАЯ СТОРОНА ПАЦИЕНТА</div><div class="teeth" id="s3"></div></div>
+</div>
+<div id="studyInfo" class="detail muted">Выбери любой зуб на схеме.</div>
+</div>
+</section>
+<p class="note">Учебная схема системы FDI. Выбор анестезии и инструмента зависит от клинической ситуации и требований вашей кафедры; это не клинический протокол.</p>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const teeth=[];
+for(let q=1;q<=4;q++)for(let n=1;n<=8;n++)teeth.push({id:""+q+n,q,n});
+const anesthesia=[
+"Инфильтрационная","Инфраорбитальная","Туберальная","Резцовая (носонёбная)","Палатинальная",
+"Мандибулярная","Торусальная","Ментальная","Интралигаментарная","Внутрикостная"
+];
+const forceps=[
+"Прямые щипцы для верхних резцов/клыков",
+"S-образные щипцы для верхних премоляров",
+"S-образные щипцы с шипом для верхних моляров",
+"Штыковидные (байонетные) для корней верхних зубов",
+"Клювовидные с узкими щёчками для нижних передних зубов",
+"Клювовидные для нижних премоляров",
+"Клювовидные с шипами для нижних моляров",
+"Специальные щипцы для третьих моляров"
+];
+function group(n){return n<=2?"резец":n===3?"клык":n<=5?"премоляр":"моляр"}
+function getDetails(t){
+ const upper=t.q<=2, anterior=t.n<=3, posterior=t.n>=6;
+ let a,f;
+ if(upper){
+  a=anterior?"Инфильтрационная":posterior?"Туберальная":"Инфраорбитальная";
+  f=anterior?forceps[0]:posterior?forceps[2]:forceps[1];
+ }else{
+  a=posterior?"Мандибулярная":anterior?"Инфильтрационная":"Мандибулярная";
+  f=t.n<=2?forceps[4]:t.n<=5?forceps[5]:forceps[6];
+ }
+ return {a,f,jaw:upper?"верхняя":"нижняя",group:group(t.n),side:(t.q===1||t.q===4)?"правая":"левая"};
+}
+function buildQuadrant(containerId,q,mode){
+ const box=$(containerId);box.innerHTML="";
+ const order=(q===1||q===4)?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8];
+ order.forEach(n=>{
+  const id=""+q+n,btn=document.createElement("button");
+  btn.type="button";btn.className="tooth";btn.textContent=id;btn.dataset.tooth=id;
+  btn.setAttribute("aria-label","Зуб "+id);
+  if(mode==="study")btn.addEventListener("click",()=>showStudy(teeth.find(t=>t.id===id)));
+  box.appendChild(btn);
+ });
+}
+[1,2,3,4].forEach(q=>{buildQuadrant("q"+q,q,"exam");buildQuadrant("s"+q,q,"study")});
+const toothSel=$("toothAnswer"),aSel=$("anesthesiaAnswer"),fSel=$("forcepsAnswer");
+teeth.forEach(t=>toothSel.add(new Option(t.id+" — "+(t.q<=2?"верхняя":"нижняя")+" челюсть",t.id)));
+anesthesia.forEach(a=>aSel.add(new Option(a,a)));
+forceps.forEach(f=>fSel.add(new Option(f,f)));
+let target=null,answered=false,done=0,score=0;
+function setTarget(){
+ target=teeth[Math.floor(Math.random()*teeth.length)];answered=false;
+ document.querySelectorAll("#examArch .tooth").forEach(b=>b.classList.toggle("target",b.dataset.tooth===target.id));
+ toothSel.value="";aSel.value="";fSel.value="";
+ $("feedback").innerHTML="";$("nextBtn").classList.add("hidden");$("checkBtn").disabled=false;
+}
+function stats(){ $("done").textContent=done;$("score").textContent=score;$("accuracy").textContent=done?Math.round(score/done*100)+"%":"—"; }
+function check(){
+ if(answered)return;
+ if(!toothSel.value||!aSel.value||!fSel.value){$("feedback").innerHTML='<div class="feedback bad">Выбери номер зуба, анестезию и щипцы.</div>';return}
+ const d=getDetails(target),ok1=toothSel.value===target.id,ok2=aSel.value===d.a,ok3=fSel.value===d.f;
+ done++;if(ok1&&ok2&&ok3)score++;stats();answered=true;$("checkBtn").disabled=true;
+ const line=(name,ok,answer)=>`<p><b>${name}:</b> <span style="color:${ok?'#8be0a8':'#ff8195'}">${ok?'верно':'неверно'}</span>${ok?'':`<br><span class="muted">Правильный учебный ответ: ${answer}</span>`}</p>`;
+ $("feedback").innerHTML=`<div class="feedback ${ok1&&ok2&&ok3?'good':'bad'}"><b>${ok1&&ok2&&ok3?'Отлично, все три ответа верны!':'Разбор ответа'}</b>${line("Номер",ok1,target.id)}${line("Анестезия",ok2,d.a)}${line("Щипцы",ok3,d.f)}<p class="muted">Зуб ${target.id}: ${d.jaw} челюсть, ${d.group}, ${d.side} сторона.</p></div>`;
+ $("nextBtn").classList.remove("hidden");
+}
+function showStudy(t){
+ const d=getDetails(t);
+ document.querySelectorAll("#studyView .tooth").forEach(b=>b.classList.toggle("picked",b.dataset.tooth===t.id));
+ $("studyInfo").classList.remove("muted");
+ $("studyInfo").innerHTML=`<div style="font-size:28px;font-weight:900">${t.id}</div><span class="badge">${d.jaw} челюсть</span><span class="badge">${d.group}</span><span class="badge">${d.side} сторона</span><p><strong>Анестезия:</strong><br>${d.a}</p><p><strong>Щипцы:</strong><br>${d.f}</p>`;
+}
+$("checkBtn").addEventListener("click",check);
+$("skipBtn").addEventListener("click",()=>{if(!answered){done++;stats()}setTarget()});
+$("nextBtn").addEventListener("click",setTarget);
+$("examTab").addEventListener("click",()=>{$("examView").classList.remove("hidden");$("studyView").classList.add("hidden");$("examTab").classList.add("active");$("studyTab").classList.remove("active")});
+$("studyTab").addEventListener("click",()=>{$("studyView").classList.remove("hidden");$("examView").classList.add("hidden");$("studyTab").classList.add("active");$("examTab").classList.remove("active")});
+setTarget();stats();
+})();
+</script>
+</body>
+</html>
